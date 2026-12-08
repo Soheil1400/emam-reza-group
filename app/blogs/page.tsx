@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { CalendarDays, UserRound } from "lucide-react";
 
-import { db } from "@/lib/db";
+import { db, withDbRetry } from "@/lib/db";
 import { formatFaDate } from "@/lib/persian";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -16,26 +16,40 @@ export const metadata: Metadata = buildPageMetadata({
 
 const getCachedBlogs = unstable_cache(
   async () =>
-    db.blogPost.findMany({
-      where: { isPublished: true },
-      orderBy: { publishedAt: "desc" },
-      include: {
-        author: {
-          select: { firstName: true, lastName: true },
+    withDbRetry(() =>
+      db.blogPost.findMany({
+        where: { isPublished: true },
+        orderBy: { publishedAt: "desc" },
+        include: {
+          author: {
+            select: { firstName: true, lastName: true },
+          },
         },
-      },
-    }),
+      }),
+    ),
   ["public-blogs-list-cover"],
   { revalidate: 300 },
 );
 
 export default async function BlogsPage() {
-  const blogs = await getCachedBlogs();
+  let blogs: Awaited<ReturnType<typeof getCachedBlogs>> = [];
+  let loadFailed = false;
+  try {
+    blogs = await getCachedBlogs();
+  } catch (error) {
+    loadFailed = true;
+    console.error("Blogs page data fetch failed:", error);
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 md:py-10">
       <h1 className="text-xl font-black text-emerald-900 md:text-3xl">همه روایت‌ها</h1>
       <p className="mt-2 text-xs text-zinc-600 md:text-sm">فهرست کامل روایت‌های منتشرشده حلقه فرهنگی.</p>
+      {loadFailed ? (
+        <p className="mt-5 rounded-2xl bg-white p-4 text-xs text-zinc-600 shadow-sm md:mt-8 md:p-6 md:text-sm">
+          بارگذاری روایت‌ها موقتاً ممکن نیست. لطفاً چند لحظه بعد صفحه را دوباره باز کنید.
+        </p>
+      ) : null}
 
       <section className="mt-5 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         {blogs.map((blog) => (

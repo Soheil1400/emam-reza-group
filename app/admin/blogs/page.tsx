@@ -2,7 +2,7 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { CalendarDays, CheckCircle2, PenSquare, UserRound } from "lucide-react";
 
-import { db } from "@/lib/db";
+import { db, withDbRetry } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { formatFaDate, formatFaNumber } from "@/lib/persian";
 
@@ -33,16 +33,29 @@ async function togglePublish(formData: FormData) {
   revalidatePath("/admin/blogs");
 }
 
-export default async function AdminBlogsPage() {
-  const blogs = await db.blogPost.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      sections: true,
-      author: {
-        select: { firstName: true, lastName: true },
+async function loadAdminBlogs() {
+  return withDbRetry(() =>
+    db.blogPost.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        sections: true,
+        author: {
+          select: { firstName: true, lastName: true },
+        },
       },
-    },
-  });
+    }),
+  );
+}
+
+export default async function AdminBlogsPage() {
+  let blogs: Awaited<ReturnType<typeof loadAdminBlogs>> = [];
+  let loadFailed = false;
+  try {
+    blogs = await loadAdminBlogs();
+  } catch (error) {
+    loadFailed = true;
+    console.error("Admin blogs fetch failed:", error);
+  }
 
   return (
     <section className="space-y-4">
@@ -52,6 +65,12 @@ export default async function AdminBlogsPage() {
           ایجاد روایت
         </Link>
       </div>
+
+      {loadFailed ? (
+        <p className="rounded-2xl bg-white p-4 text-xs text-zinc-600 shadow-sm md:text-sm">
+          بارگذاری روایت‌ها موقتاً ممکن نیست. لطفاً چند لحظه بعد صفحه را دوباره باز کنید.
+        </p>
+      ) : null}
 
       <div className="space-y-3">
         {blogs.map((blog) => (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { requireAdmin } from "@/lib/admin";
-import { db } from "@/lib/db";
+import { db, withDbRetry } from "@/lib/db";
 import { formatFaNumber } from "@/lib/persian";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +11,23 @@ export default async function AdminDashboardPage() {
   const isEventsOnlyManager = session.user.role === "EVENT_MANAGER";
 
   if (isEventsOnlyManager) {
-    const eventsCount = await db.event.count();
+    let eventsCount = 0;
+    let loadFailed = false;
+    try {
+      eventsCount = await withDbRetry(() => db.event.count());
+    } catch (error) {
+      loadFailed = true;
+      console.error("Admin events count failed:", error);
+    }
 
     return (
       <section className="space-y-6">
         <h2 className="text-lg font-bold text-zinc-900 md:text-2xl">داشبورد</h2>
+        {loadFailed ? (
+          <p className="rounded-2xl bg-white p-4 text-xs text-zinc-600 shadow-sm md:text-sm">
+            بارگذاری داشبورد موقتاً ممکن نیست. لطفاً چند لحظه بعد صفحه را دوباره باز کنید.
+          </p>
+        ) : null}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm text-zinc-500">کل رویدادها</p>
@@ -31,17 +43,50 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  const [usersCount, blogsCount, publishedBlogsCount, eventsCount, galleriesCount] = await Promise.all([
-    db.user.count(),
-    db.blogPost.count(),
-    db.blogPost.count({ where: { isPublished: true } }),
-    db.event.count(),
-    db.gallery.count(),
-  ]);
+  let usersCount = 0;
+  let blogsCount = 0;
+  let publishedBlogsCount = 0;
+  let eventsCount = 0;
+  let galleriesCount = 0;
+  let loadFailed = false;
+
+  try {
+    const [row] = await withDbRetry(() =>
+      db.$queryRaw<
+        Array<{
+          users: number;
+          blogs: number;
+          published: number;
+          events: number;
+          galleries: number;
+        }>
+      >`
+        SELECT
+          (SELECT COUNT(*)::int FROM "User") AS users,
+          (SELECT COUNT(*)::int FROM "BlogPost") AS blogs,
+          (SELECT COUNT(*)::int FROM "BlogPost" WHERE "isPublished" = true) AS published,
+          (SELECT COUNT(*)::int FROM "Event") AS events,
+          (SELECT COUNT(*)::int FROM "Gallery") AS galleries
+      `,
+    );
+    usersCount = Number(row?.users ?? 0);
+    blogsCount = Number(row?.blogs ?? 0);
+    publishedBlogsCount = Number(row?.published ?? 0);
+    eventsCount = Number(row?.events ?? 0);
+    galleriesCount = Number(row?.galleries ?? 0);
+  } catch (error) {
+    loadFailed = true;
+    console.error("Admin dashboard counts failed:", error);
+  }
 
   return (
     <section className="space-y-6">
       <h2 className="text-lg font-bold text-zinc-900 md:text-2xl">داشبورد</h2>
+      {loadFailed ? (
+        <p className="rounded-2xl bg-white p-4 text-xs text-zinc-600 shadow-sm md:text-sm">
+          بارگذاری داشبورد موقتاً ممکن نیست. لطفاً چند لحظه بعد صفحه را دوباره باز کنید.
+        </p>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-5">
         <div className="rounded-2xl bg-white p-5 shadow-sm">
           <p className="text-sm text-zinc-500">کل کاربران</p>
