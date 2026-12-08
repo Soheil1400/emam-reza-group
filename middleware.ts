@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
 import { canAccessAdminPanel, isEventsOnlyAdmin } from "@/lib/admin-permissions";
+import { configuredAuthSecret, hashAuthFallback } from "@/lib/auth-secret";
 
 function isAllowedEventsOnlyPath(pathname: string) {
   return (
@@ -15,7 +16,10 @@ function isAllowedEventsOnlyPath(pathname: string) {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAdminApi = pathname.startsWith("/api/admin");
-  const token = await getToken({ req: request });
+  const token = await getToken({
+    req: request,
+    secret: configuredAuthSecret ?? (await hashAuthFallback()),
+  });
   const role = token?.role as string | undefined;
 
   if (!token || !canAccessAdminPanel(role)) {

@@ -268,7 +268,7 @@ export default async function Home() {
                   <div className="p-4">
                   <h3 className="text-sm font-semibold text-zinc-900 md:text-lg">{blog.title}</h3>
                   <p className="mt-2 line-clamp-3 text-xs text-zinc-600 md:text-sm">{blog.excerpt ?? "بدون خلاصه"}</p>
-                  <div className="mt-3 space-y-1 text-[11px] text-zinc-500 md:mt-4 md:text-xs">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 md:mt-4 md:text-xs">
                     <p className="inline-flex items-center gap-1">
                       <UserRound className="h-3.5 w-3.5" />
                       {blog.author

@@ -3,15 +3,15 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { createHash } from "crypto";
 
+import { authFallbackMaterial, configuredAuthSecret } from "@/lib/auth-secret";
 import { db } from "@/lib/db";
 import { normalizeIdentifier } from "@/lib/identity";
 
-const derivedFallbackSecret = createHash("sha256")
-  .update(process.env.DATABASE_URL ?? "emam-reza-group-auth")
-  .digest("hex");
+const authSecret =
+  configuredAuthSecret ?? createHash("sha256").update(authFallbackMaterial).digest("hex");
 
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET ?? process.env.AUTH_SECRET ?? derivedFallbackSecret,
+  secret: authSecret,
   session: {
     strategy: "jwt",
   },

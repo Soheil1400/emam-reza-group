@@ -449,7 +449,7 @@ export function ProfileForm({
             />
           </label>
 
-          <div className="space-y-2">
+          <div className="flex flex-col items-start gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 md:text-sm">
               <Camera className="h-4 w-4 text-emerald-700" />
               عکس پرسنلی
@@ -476,7 +476,7 @@ export function ProfileForm({
             <ImageUrlPreview url={form.personnelPhotoUrl} alt="عکس پرسنلی" className="h-24 w-24" />
           </div>
 
-          <div className="space-y-2">
+          <div className="flex flex-col items-start gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 md:text-sm">
               <Camera className="h-4 w-4 text-emerald-700" />
               عکس شناسنامه
