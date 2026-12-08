@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 
@@ -76,6 +77,8 @@ export async function DELETE(
     data: { groupId: null },
   });
   await db.group.delete({ where: { id } });
+  revalidatePath("/circles");
+  revalidateTag("circles", { expire: 0 });
 
   return NextResponse.json({ message: "حلقه حذف شد" });
 }

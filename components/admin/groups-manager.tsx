@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { GripVertical } from "lucide-react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ImageUrlInput } from "@/components/admin/image-url-input";
@@ -24,9 +25,24 @@ type GroupItem = {
   users: GroupMember[];
 };
 
+function moveGroup(list: GroupItem[], activeId: string, overId: string) {
+  const from = list.findIndex((group) => group.id === activeId);
+  const to = list.findIndex((group) => group.id === overId);
+  if (from < 0 || to < 0 || from === to) return list;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
 export function GroupsManager({ initialGroups }: { initialGroups: GroupItem[] }) {
   const router = useRouter();
   const [groups, setGroups] = useState<GroupItem[]>(initialGroups);
+  const groupsRef = useRef(groups);
+  const dragIdRef = useRef<string | null>(null);
+  const startOrderRef = useRef<string[]>([]);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  groupsRef.current = groups;
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -86,6 +102,47 @@ export function GroupsManager({ initialGroups }: { initialGroups: GroupItem[] })
     showMessage("success", "حلقه با موفقیت ذخیره شد");
     await loadGroups();
     router.refresh();
+  }
+
+  async function saveOrder() {
+    const ids = groupsRef.current.map((group) => group.id);
+    if (ids.join("|") === startOrderRef.current.join("|")) return;
+
+    const response = await fetch("/api/admin/groups/reorder", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    });
+    const data = (await response.json()) as { message?: string };
+    if (!response.ok) {
+      showMessage("error", data.message ?? "ذخیره ترتیب ناموفق بود");
+      await loadGroups();
+      return;
+    }
+    showMessage("success", "ترتیب حلقه‌ها ذخیره شد");
+    router.refresh();
+  }
+
+  function beginDrag(event: React.PointerEvent<HTMLButtonElement>, id: string) {
+    dragIdRef.current = id;
+    startOrderRef.current = groupsRef.current.map((group) => group.id);
+    setDraggingId(id);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: React.PointerEvent<HTMLButtonElement>, id: string) {
+    if (dragIdRef.current !== id) return;
+    const element = document.elementFromPoint(event.clientX, event.clientY);
+    const overId = element?.closest<HTMLElement>("[data-group-id]")?.dataset.groupId;
+    if (!overId || overId === id) return;
+    setGroups((current) => moveGroup(current, id, overId));
+  }
+
+  function endDrag(id: string) {
+    if (dragIdRef.current !== id) return;
+    dragIdRef.current = null;
+    setDraggingId(null);
+    void saveOrder();
   }
 
   async function removeGroup(id: string) {
@@ -159,15 +216,32 @@ export function GroupsManager({ initialGroups }: { initialGroups: GroupItem[] })
         </div>
       </div>
 
-      <div className="space-y-3">
+      <p className="text-xs text-zinc-500 md:text-sm">برای تغییر ترتیب، دستگیره کنار هر حلقه را بگیرید و بکشید.</p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {loading ? (
-          <p className="rounded-xl bg-white p-4 text-sm text-zinc-600 shadow-sm">در حال بارگذاری حلقه‌ها...</p>
+          <p className="rounded-xl bg-white p-4 text-sm text-zinc-600 shadow-sm md:col-span-2">در حال بارگذاری حلقه‌ها...</p>
         ) : null}
 
         {groups.map((group) => (
-          <article key={group.id} className="rounded-2xl bg-white p-5 shadow-sm">
+          <article
+            key={group.id}
+            data-group-id={group.id}
+            className={`rounded-2xl bg-white p-5 shadow-sm ${draggingId === group.id ? "opacity-70 ring-2 ring-emerald-600" : ""}`}
+          >
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
+              <div className="flex min-w-0 items-start gap-3">
+                <button
+                  type="button"
+                  aria-label={`جابه‌جایی ${group.name}`}
+                  className="mt-0.5 cursor-grab touch-none rounded-lg border border-zinc-200 p-1.5 text-zinc-500 active:cursor-grabbing"
+                  onPointerDown={(event) => beginDrag(event, group.id)}
+                  onPointerMove={(event) => moveDrag(event, group.id)}
+                  onPointerUp={() => endDrag(group.id)}
+                  onPointerCancel={() => endDrag(group.id)}
+                >
+                  <GripVertical className="h-4 w-4" />
+                </button>
+                <div>
                 <h3 className="text-sm font-semibold md:text-lg">{group.name}</h3>
                 <p className="text-sm text-zinc-600">{group.description || "بدون توضیح"}</p>
                 <p className="mt-2 text-xs text-zinc-500">تعداد اعضا: {formatFaNumber(group.users.length)}</p>
@@ -179,6 +253,7 @@ export function GroupsManager({ initialGroups }: { initialGroups: GroupItem[] })
                   لینک تصویر حلقه: {group.imageUrl ? group.imageUrl : "ثبت نشده"}
                 </p>
                 <ImageUrlPreview url={group.imageUrl} alt={group.name} className="h-24 w-36" />
+                </div>
               </div>
               <div className="flex gap-2">
                 <button

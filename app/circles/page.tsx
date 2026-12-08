@@ -13,10 +13,10 @@ export const metadata: Metadata = buildPageMetadata({
 const getCachedCircles = unstable_cache(
   async () =>
     db.group.findMany({
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     }),
-  ["public-circles-list"],
-  { revalidate: 300 },
+  ["public-circles-list-order"],
+  { revalidate: 300, tags: ["circles"] },
 );
 
 export default async function CirclesPage() {

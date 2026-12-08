@@ -44,7 +44,7 @@ export default async function ProfilePage() {
     }),
     db.group.findMany({
       select: { name: true },
-      orderBy: { name: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
   ]);
 

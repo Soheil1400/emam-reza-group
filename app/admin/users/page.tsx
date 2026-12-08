@@ -37,7 +37,7 @@ export default async function AdminUsersPage() {
       },
     }),
     db.group.findMany({
-      orderBy: { name: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       select: {
         id: true,
         name: true,

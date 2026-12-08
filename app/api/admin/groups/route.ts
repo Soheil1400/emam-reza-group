@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
 
@@ -40,7 +41,7 @@ export async function GET() {
   }
 
   const groups = await db.group.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     include: {
       users: {
         select: { id: true, firstName: true, lastName: true, email: true },
@@ -62,14 +63,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: parsed.error.issues[0]?.message ?? "داده نامعتبر است" }, { status: 400 });
   }
 
+  const last = await db.group.aggregate({ _max: { sortOrder: true } });
   const created = await db.group.create({
     data: {
       name: parsed.data.name,
       description: parsed.data.description || null,
       avatarUrl: parsed.data.avatarUrl || null,
       imageUrl: parsed.data.imageUrl || null,
+      sortOrder: (last._max.sortOrder ?? -1) + 1,
     },
   });
 
+  revalidatePath("/circles");
+  revalidateTag("circles", { expire: 0 });
   return NextResponse.json({ group: created }, { status: 201 });
 }

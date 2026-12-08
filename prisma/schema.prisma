@@ -123,6 +123,7 @@ model Group {
   description String?
   avatarUrl   String?
   imageUrl    String?
+  sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   users       User[]
