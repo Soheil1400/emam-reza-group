@@ -21,6 +21,7 @@ const adminLinks = [
   { href: "/admin/galleries", label: "مدیریت گالری", roles: ["ADMIN", "SUB_ADMIN", "COMMANDER", "CIRCLE_LEAD"] },
   { href: "/admin/uploads", label: "آپلود تصویر", roles: ["ADMIN", "SUB_ADMIN", "COMMANDER", "CIRCLE_LEAD"] },
   { href: "/admin/banners", label: "مدیریت بنرها", roles: ["ADMIN", "SUB_ADMIN", "COMMANDER"] },
+  { href: "/admin/nohehs", label: "مدیریت نوحه‌ها", roles: ["ADMIN", "SUB_ADMIN", "COMMANDER", "CIRCLE_LEAD"] },
 ];
 
 export function AdminHeaderNav({ email, role }: { email: string; role: AdminRole }) {
@@ -29,29 +30,34 @@ export function AdminHeaderNav({ email, role }: { email: string; role: AdminRole
 
   return (
     <header className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4">
-        <div>
-          <h1 className="text-base font-bold text-emerald-900 md:text-xl">پنل ادمین</h1>
-          <p className="text-xs text-zinc-600 md:text-sm">{email}</p>
+      <div className="mx-auto w-full max-w-6xl px-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-base font-bold text-emerald-900 md:text-xl">پنل ادمین</h1>
+            <p className="truncate text-xs text-zinc-600 md:text-sm">{email}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            className="rounded-lg border border-zinc-300 p-2 md:hidden"
+            aria-label="باز و بسته کردن منوی پنل ادمین"
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+
+          <div className="hidden md:block">
+            <LogoutButton />
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          className="rounded-lg border border-zinc-300 p-2 md:hidden"
-          aria-label="باز و بسته کردن منوی پنل ادمین"
-        >
-          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
-
-        <div className="hidden flex-wrap gap-2 md:flex">
+        <nav className="mt-3 hidden flex-wrap gap-2 md:flex">
           {visibleLinks.map((item) => (
             <Link key={item.href} href={item.href} className="rounded-lg border border-zinc-300 px-3 py-2 text-sm">
               {item.label}
             </Link>
           ))}
-          <LogoutButton />
-        </div>
+        </nav>
       </div>
 
       {open ? (

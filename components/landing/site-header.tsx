@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  AudioLines,
   BookOpenText,
   CalendarDays,
   Images,
@@ -66,6 +67,9 @@ export function SiteHeader({ session }: { session: HeaderSession }) {
               <Link href="/galleries" className="text-sm font-medium text-zinc-700 transition hover:text-emerald-700">
                 گالری
               </Link>
+              <Link href="/nohehs" className="text-sm font-medium text-zinc-700 transition hover:text-emerald-700">
+                نوحه‌ها
+              </Link>
             </nav>
           </div>
 
@@ -116,15 +120,13 @@ export function SiteHeader({ session }: { session: HeaderSession }) {
         </div>
       </header>
 
-      <div
-        className={`fixed inset-0 z-50 transition-opacity duration-300 ease-out md:hidden ${
-          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      >
+      <div className={`fixed inset-0 z-50 md:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}>
         <button
           type="button"
           aria-label="بستن منوی هدر"
-          className="absolute inset-y-0 left-0 w-[30%] bg-black/40"
+          className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ease-out ${
+            open ? "opacity-100 delay-300" : "opacity-0 delay-0"
+          }`}
           onClick={closeMenu}
         />
         <nav
@@ -175,6 +177,14 @@ export function SiteHeader({ session }: { session: HeaderSession }) {
               >
                 <Images className="h-4 w-4 shrink-0" />
                 گالری
+              </Link>
+              <Link
+                href="/nohehs"
+                onClick={closeMenu}
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+              >
+                <AudioLines className="h-4 w-4 shrink-0" />
+                نوحه‌ها
               </Link>
               {session ? (
                 <>

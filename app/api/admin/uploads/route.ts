@@ -59,15 +59,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "فایلی ارسال نشده است" }, { status: 400 });
   }
   if (!displayNameRaw) {
-    return NextResponse.json({ message: "نام تصویر الزامی است" }, { status: 400 });
+    return NextResponse.json({ message: "نام فایل الزامی است" }, { status: 400 });
   }
 
-  if (file.size > 4 * 1024 * 1024) {
-    return NextResponse.json({ message: "حداکثر حجم فایل ۴ مگابایت است" }, { status: 400 });
+  const isImage = file.type.startsWith("image/");
+  const isAudio = file.type.startsWith("audio/") || /\.(mp3|wav|m4a|aac|ogg)$/i.test(file.name);
+  if (!isImage && !isAudio) {
+    return NextResponse.json({ message: "فقط فایل تصویری یا صوتی مجاز است" }, { status: 400 });
   }
 
-  if (!file.type.startsWith("image/")) {
-    return NextResponse.json({ message: "فقط فایل تصویری مجاز است" }, { status: 400 });
+  const maxBytes = isAudio ? 12 * 1024 * 1024 : 4 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    return NextResponse.json(
+      { message: isAudio ? "حداکثر حجم فایل صوتی ۱۲ مگابایت است" : "حداکثر حجم فایل ۴ مگابایت است" },
+      { status: 400 },
+    );
   }
 
   const bytes = await file.arrayBuffer();
@@ -77,7 +83,7 @@ export async function POST(request: Request) {
     data: {
       displayName: displayNameRaw,
       fileName: file.name,
-      mimeType: file.type,
+      mimeType: file.type || (isAudio ? "audio/mpeg" : "application/octet-stream"),
       data: base64,
     },
   });

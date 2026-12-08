@@ -217,3 +217,26 @@ model HomeBanner {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model NoheCategory {
+  id            String      @id @default(cuid())
+  name          String
+  coverImageUrl String
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  tracks        NoheTrack[]
+}
+
+model NoheTrack {
+  id         String       @id @default(cuid())
+  categoryId String
+  title      String
+  audioUrl   String
+  sortOrder  Int          @default(0)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  category   NoheCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId, sortOrder])
+}

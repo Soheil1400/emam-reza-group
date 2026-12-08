@@ -114,6 +114,21 @@ export const homeBannerUpdateSchema = homeBannerSchema.partial().refine(
   "حداقل یک فیلد برای بروزرسانی لازم است",
 );
 
+export const noheCategorySchema = z.object({
+  name: z.string().trim().min(2, "نام دسته کوتاه است"),
+  coverImageUrl: z.string().url("کاور دسته نامعتبر است"),
+});
+
+export const noheCategoryUpdateSchema = noheCategorySchema.partial().refine(
+  (value) => Object.keys(value).length > 0,
+  "حداقل یک فیلد برای بروزرسانی لازم است",
+);
+
+export const noheTrackSchema = z.object({
+  title: z.string().trim().min(2, "نام نوحه کوتاه است"),
+  audioUrl: z.string().url("فایل صوتی نامعتبر است"),
+});
+
 export const profileSchema = z.object({
   firstName: z.string().trim().min(2, "نام باید حداقل ۲ کاراکتر باشد"),
   lastName: z.string().trim().min(2, "نام خانوادگی باید حداقل ۲ کاراکتر باشد"),

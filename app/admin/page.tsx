@@ -132,6 +132,9 @@ export default async function AdminDashboardPage() {
         <Link href="/admin/banners" className="rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium">
           مدیریت بنرها
         </Link>
+        <Link href="/admin/nohehs" className="rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium">
+          مدیریت نوحه‌ها
+        </Link>
       </div>
     </section>
   );

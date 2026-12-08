@@ -22,6 +22,10 @@ export function isEventsOnlyAdmin(role: string | undefined | null) {
   return role === "EVENT_MANAGER";
 }
 
+export function canManageNohehs(role: string | undefined | null) {
+  return role === "ADMIN" || role === "SUB_ADMIN" || role === "COMMANDER" || role === "CIRCLE_LEAD";
+}
+
 export function canAccessEventsManagement(role: string | undefined | null) {
   return (
     role === "ADMIN" ||
