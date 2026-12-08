@@ -60,6 +60,7 @@ export default async function Home() {
     title: string;
     slug: string;
     excerpt: string | null;
+    coverImageUrl: string | null;
     createdAt: Date;
     publishedAt: Date | null;
     author: { firstName: string; lastName: string } | null;
