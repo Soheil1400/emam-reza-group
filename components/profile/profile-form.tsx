@@ -15,6 +15,8 @@ import {
   Users,
 } from "lucide-react";
 import { ChangeEvent, FormEvent, useRef, useState } from "react";
+
+import { ImageUrlPreview } from "@/components/ui/image-url-preview";
 import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian";
 import persianFa from "react-date-object/locales/persian_fa";
@@ -453,12 +455,6 @@ export function ProfileForm({
               عکس پرسنلی
             </span>
             <input
-              value={form.personnelPhotoUrl}
-              onChange={(event) => updateField("personnelPhotoUrl", event.target.value)}
-              placeholder="لینک عکس پرسنلی"
-              className="w-full rounded-2xl border border-zinc-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
-            />
-            <input
               ref={personnelInputRef}
               type="file"
               accept="image/*"
@@ -475,8 +471,9 @@ export function ProfileForm({
               className="inline-flex items-center gap-1 rounded-xl border border-emerald-700 px-3 py-2 text-sm text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-70"
             >
               <ImageUp className="h-4 w-4" />
-              {uploadingKey === "personnelPhotoUrl" ? "در حال آپلود..." : "آپلود عکس پرسنلی"}
+              {uploadingKey === "personnelPhotoUrl" ? "در حال آپلود..." : form.personnelPhotoUrl ? "تغییر عکس پرسنلی" : "آپلود عکس پرسنلی"}
             </button>
+            <ImageUrlPreview url={form.personnelPhotoUrl} alt="عکس پرسنلی" className="h-24 w-24" />
           </div>
 
           <div className="space-y-2">
@@ -484,12 +481,6 @@ export function ProfileForm({
               <Camera className="h-4 w-4 text-emerald-700" />
               عکس شناسنامه
             </span>
-            <input
-              value={form.idCardPhotoUrl}
-              onChange={(event) => updateField("idCardPhotoUrl", event.target.value)}
-              placeholder="لینک عکس شناسنامه"
-              className="w-full rounded-2xl border border-zinc-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
-            />
             <input
               ref={idCardInputRef}
               type="file"
@@ -507,8 +498,9 @@ export function ProfileForm({
               className="inline-flex items-center gap-1 rounded-xl border border-emerald-700 px-3 py-2 text-sm text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-70"
             >
               <ImageUp className="h-4 w-4" />
-              {uploadingKey === "idCardPhotoUrl" ? "در حال آپلود..." : "آپلود عکس شناسنامه"}
+              {uploadingKey === "idCardPhotoUrl" ? "در حال آپلود..." : form.idCardPhotoUrl ? "تغییر عکس شناسنامه" : "آپلود عکس شناسنامه"}
             </button>
+            <ImageUrlPreview url={form.idCardPhotoUrl} alt="عکس شناسنامه" className="h-24 w-36" />
           </div>
 
           <div className="md:col-span-2">

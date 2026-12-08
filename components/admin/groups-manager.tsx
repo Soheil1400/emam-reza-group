@@ -120,14 +120,14 @@ export function GroupsManager({ initialGroups }: { initialGroups: GroupItem[] })
           <ImageUrlInput
             value={avatarUrl}
             onChange={setAvatarUrl}
-            placeholder="لینک آواتار حلقه (اختیاری)"
+            label="آواتار حلقه (اختیاری)"
             uploadNamePrefix="group-avatar"
           />
           <ImageUrlPreview url={avatarUrl} alt="پیش نمایش آواتار حلقه" className="h-20 w-20" />
           <ImageUrlInput
             value={imageUrl}
             onChange={setImageUrl}
-            placeholder="لینک تصویر بزرگ حلقه (اختیاری)"
+            label="تصویر حلقه (اختیاری)"
             uploadNamePrefix="group-image"
           />
           <ImageUrlPreview url={imageUrl} alt="پیش نمایش تصویر حلقه" className="h-24 w-40" />

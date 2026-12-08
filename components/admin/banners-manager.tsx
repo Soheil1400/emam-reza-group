@@ -108,7 +108,7 @@ export function BannersManager({ initialBanners }: { initialBanners: BannerItem[
           <ImageUrlInput
             value={imageUrl}
             onChange={setImageUrl}
-            placeholder="لینک تصویر بنر"
+            label="تصویر بنر"
             uploadNamePrefix="home-banner"
           />
           <input

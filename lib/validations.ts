@@ -53,6 +53,13 @@ export const blogSchema = z.object({
     .min(3, "اسلاگ حداقل ۳ کاراکتر باشد")
     .regex(/^[a-z0-9-]+$/, "اسلاگ فقط حروف انگلیسی کوچک، عدد و -"),
   excerpt: z.string().trim().max(280, "خلاصه باید کوتاه‌تر باشد").optional(),
+  coverImageUrl: z.preprocess(
+    (value) => {
+      if (typeof value === "string" && value.trim() === "") return null;
+      return value;
+    },
+    z.string().url("لینک تصویر اصلی نامعتبر است").nullable().optional(),
+  ),
   isPublished: z.boolean().default(false),
   sections: z.array(sectionSchema).min(1, "حداقل یک سکشن لازم است"),
 });

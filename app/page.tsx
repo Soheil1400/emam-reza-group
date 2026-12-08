@@ -50,7 +50,7 @@ const getCachedHomeData = unstable_cache(
 
     return { blogs, galleries, heroSlides };
   },
-  ["home-page-data"],
+  ["home-page-data-cover"],
   { revalidate: 300 },
 );
 
@@ -118,6 +118,23 @@ export default async function Home() {
 
         <section className="rounded-3xl bg-white p-4 shadow-md md:p-10">
           <div className="grid gap-5 md:grid-cols-2 md:items-center md:gap-8">
+            <div className="overflow-hidden rounded-[12px] border border-emerald-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://masjid-portal-site.vercel.app/api/uploads/cmue3gwfb0001js04bfnfhgrb"
+                alt="تاریخچه مجموعه فرهنگی امام رضا علیه‌السلام"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div>
+              <h2 className="text-lg font-black leading-tight text-emerald-900 md:text-3xl">تاریخچه</h2>
+              <p className="mt-4 text-sm leading-6 text-zinc-700 md:text-base md:leading-8">
+                مجموعه فرهنگی امام رضا علیه‌السلام از سال ۱۳۹۲ به همت گروهی از مربیان و فرهیختگان دغدغه‌مند با هدف تعلیم و تربیت جوانان و نوجوانان توحیدی و ولایی در خدمت جامعه و انقلاب اسلامی تاسیس شد.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-5 border-t border-emerald-100 pt-5 md:mt-10 md:grid-cols-2 md:items-center md:gap-8 md:pt-8">
             <div>
               <h2 className="text-lg font-black leading-tight text-emerald-900 md:text-3xl">
                 فعالیت تربیتی
@@ -241,8 +258,13 @@ export default async function Home() {
                 <Link
                   key={blog.id}
                   href={`/blog/${blog.slug}`}
-                  className="rounded-2xl border border-zinc-200 p-4 transition hover:border-emerald-600 hover:shadow-sm"
+                  className="overflow-hidden rounded-2xl border border-zinc-200 transition hover:border-emerald-600 hover:shadow-sm"
                 >
+                  {blog.coverImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={blog.coverImageUrl} alt={blog.title} className="h-36 w-full object-cover md:h-44" />
+                  ) : null}
+                  <div className="p-4">
                   <h3 className="text-sm font-semibold text-zinc-900 md:text-lg">{blog.title}</h3>
                   <p className="mt-2 line-clamp-3 text-xs text-zinc-600 md:text-sm">{blog.excerpt ?? "بدون خلاصه"}</p>
                   <div className="mt-3 space-y-1 text-[11px] text-zinc-500 md:mt-4 md:text-xs">
@@ -256,6 +278,7 @@ export default async function Home() {
                       <CalendarDays className="h-3.5 w-3.5" />
                       {formatFaDate(blog.publishedAt ?? blog.createdAt)}
                     </p>
+                  </div>
                   </div>
                 </Link>
               ))}

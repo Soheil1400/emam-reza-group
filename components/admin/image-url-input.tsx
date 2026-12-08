@@ -14,13 +14,13 @@ const FILE_SIZE_ERROR_MESSAGE = "حداکثر حجم فایل ۴ مگابایت 
 export function ImageUrlInput({
   value,
   onChange,
-  placeholder,
   uploadNamePrefix,
+  label,
 }: {
   value: string;
   onChange: (next: string) => void;
-  placeholder: string;
   uploadNamePrefix: string;
+  label?: string;
 }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -66,33 +66,26 @@ export function ImageUrlInput({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
-        <input
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          className="min-w-60 flex-1 rounded-xl border border-zinc-300 px-3 py-2"
-        />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(event) => {
-            void onPickFile(event.target.files?.[0] ?? null);
-            event.currentTarget.value = "";
-          }}
-        />
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => fileInputRef.current?.click()}
-          className="inline-flex items-center gap-1 rounded-xl border border-emerald-700 px-3 py-2 text-sm text-emerald-700 disabled:opacity-70"
-        >
-          <ImageUp className="h-4 w-4" />
-          {uploading ? "در حال آپلود..." : "آپلود مستقیم"}
-        </button>
-      </div>
+      {label ? <p className="text-sm font-medium text-zinc-700">{label}</p> : null}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(event) => {
+          void onPickFile(event.target.files?.[0] ?? null);
+          event.currentTarget.value = "";
+        }}
+      />
+      <button
+        type="button"
+        disabled={uploading}
+        onClick={() => fileInputRef.current?.click()}
+        className="inline-flex items-center gap-1 rounded-xl border border-emerald-700 px-3 py-2 text-sm text-emerald-700 disabled:opacity-70"
+      >
+        <ImageUp className="h-4 w-4" />
+        {uploading ? "در حال آپلود..." : value ? "تغییر تصویر" : "آپلود تصویر"}
+      </button>
       {error ? <p className="text-xs text-rose-600">{error}</p> : null}
     </div>
   );

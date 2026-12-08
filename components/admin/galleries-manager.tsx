@@ -130,7 +130,7 @@ export function GalleriesManager({ initialGalleries }: { initialGalleries: Galle
           <ImageUrlInput
             value={coverImageUrl}
             onChange={setCoverImageUrl}
-            placeholder="لینک عکس کاور گالری"
+            label="کاور گالری"
             uploadNamePrefix="gallery-cover"
           />
           <ImageUrlPreview url={coverImageUrl} alt={title || "کاور گالری"} className="h-28 w-44" />
@@ -142,7 +142,7 @@ export function GalleriesManager({ initialGalleries }: { initialGalleries: Galle
                 <ImageUrlInput
                   value={image}
                   onChange={(next) => updateImageAt(index, next)}
-                  placeholder={`لینک عکس ${formatFaNumber(index + 1)}`}
+                  label={`عکس ${formatFaNumber(index + 1)}`}
                   uploadNamePrefix={`gallery-image-${index + 1}`}
                 />
                 <div className="mt-2 flex items-start justify-between gap-2">

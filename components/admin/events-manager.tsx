@@ -296,7 +296,7 @@ export function EventsManager({ initialEvents }: { initialEvents: EventItem[] })
           <ImageUrlInput
             value={imageUrl}
             onChange={setImageUrl}
-            placeholder="لینک تصویر رویداد"
+            label="تصویر رویداد"
             uploadNamePrefix="event-image"
           />
           <input

@@ -25,7 +25,7 @@ const getCachedBlogs = unstable_cache(
         },
       },
     }),
-  ["public-blogs-list"],
+  ["public-blogs-list-cover"],
   { revalidate: 300 },
 );
 
@@ -42,8 +42,13 @@ export default async function BlogsPage() {
           <Link
             key={blog.id}
             href={`/blog/${blog.slug}`}
-            className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-emerald-600 hover:shadow-md"
+            className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:border-emerald-600 hover:shadow-md"
           >
+            {blog.coverImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={blog.coverImageUrl} alt={blog.title} className="h-40 w-full object-cover md:h-48" />
+            ) : null}
+            <div className="p-4 md:p-5">
             <h2 className="text-sm font-semibold text-zinc-900 md:text-xl">{blog.title}</h2>
             <p className="mt-2 line-clamp-3 text-xs text-zinc-600 md:text-sm">{blog.excerpt ?? "بدون خلاصه"}</p>
 
@@ -56,6 +61,7 @@ export default async function BlogsPage() {
                 <CalendarDays className="h-3.5 w-3.5" />
                 {formatFaDate(blog.publishedAt ?? blog.createdAt)}
               </p>
+            </div>
             </div>
           </Link>
         ))}

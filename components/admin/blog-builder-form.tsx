@@ -22,6 +22,7 @@ type InitialData = {
   title: string;
   slug: string;
   excerpt: string;
+  coverImageUrl: string;
   isPublished: boolean;
   sections: SectionInput[];
 } | null;
@@ -38,6 +39,7 @@ export function BlogBuilderForm({ initialData }: { initialData: InitialData }) {
   const [title, setTitle] = useState(initialData?.title ?? "");
   const [slug, setSlug] = useState(initialData?.slug ?? "");
   const [excerpt, setExcerpt] = useState(initialData?.excerpt ?? "");
+  const [coverImageUrl, setCoverImageUrl] = useState(initialData?.coverImageUrl ?? "");
   const [isPublished, setIsPublished] = useState(initialData?.isPublished ?? false);
   const [sections, setSections] = useState<SectionInput[]>(
     initialData?.sections.length ? initialData.sections : [defaultSection],
@@ -71,7 +73,7 @@ export function BlogBuilderForm({ initialData }: { initialData: InitialData }) {
   async function submit() {
     setError("");
     setLoading(true);
-    const payload = { title, slug, excerpt, isPublished, sections };
+    const payload = { title, slug, excerpt, coverImageUrl, isPublished, sections };
 
     const url = isEditMode ? `/api/admin/blogs/${initialData?.id}` : "/api/admin/blogs";
     const method = isEditMode ? "PATCH" : "POST";
@@ -133,6 +135,15 @@ export function BlogBuilderForm({ initialData }: { initialData: InitialData }) {
               rows={3}
               className="w-full rounded-xl border border-zinc-300 px-3 py-2"
             />
+          </label>
+          <label className="block md:col-span-2">
+            <span className="mb-1 block text-sm font-medium">عکس اصلی</span>
+            <ImageUrlInput
+              value={coverImageUrl}
+              onChange={setCoverImageUrl}
+              uploadNamePrefix="blog-cover"
+            />
+            <ImageUrlPreview url={coverImageUrl} alt={title || "عکس اصلی روایت"} className="h-36 w-full max-w-md" />
           </label>
           <label className="inline-flex items-center gap-2">
             <input
@@ -197,11 +208,10 @@ export function BlogBuilderForm({ initialData }: { initialData: InitialData }) {
               </label>
               {section.type === "TEXT_IMAGE" ? (
                 <label className="block">
-                  <span className="mb-1 block text-sm font-medium">لینک تصویر</span>
+                  <span className="mb-1 block text-sm font-medium">تصویر</span>
                   <ImageUrlInput
                     value={section.imageUrl ?? ""}
                     onChange={(next) => updateSection(index, { imageUrl: next })}
-                    placeholder="لینک تصویر سکشن"
                     uploadNamePrefix={`blog-section-${index + 1}`}
                   />
                   <ImageUrlPreview url={section.imageUrl} alt={section.title || `سکشن ${index + 1}`} />

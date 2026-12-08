@@ -168,7 +168,7 @@ export function ImageUploader({ initialHistory }: { initialHistory: AssetHistory
     <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
       <h2 className="text-base font-bold md:text-xl">آپلود تصویر</h2>
       <p className="text-sm text-zinc-600">
-        تصویر را آپلود کنید و لینک تولیدشده را داخل سکشن روایت قرار دهید.
+        تصویر را از اینجا آپلود کنید. در فرم روایت، رویداد، گالری و بقیه بخش‌ها هم می‌توانید مستقیم آپلود کنید.
       </p>
 
       <input

@@ -26,6 +26,7 @@ export default async function NewOrEditBlogPage({
         title: initialBlog.title,
         slug: initialBlog.slug,
         excerpt: initialBlog.excerpt ?? "",
+        coverImageUrl: initialBlog.coverImageUrl ?? "",
         isPublished: initialBlog.isPublished,
         sections: initialBlog.sections.map((section) => {
           const content =

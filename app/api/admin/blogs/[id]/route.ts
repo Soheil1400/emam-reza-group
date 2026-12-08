@@ -44,6 +44,7 @@ export async function PATCH(
         title: postData.title,
         slug: postData.slug,
         excerpt: postData.excerpt,
+        coverImageUrl: postData.coverImageUrl ?? null,
         sections: {
           create: sections.map((section, index) => ({
             type: section.type,

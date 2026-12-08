@@ -110,7 +110,12 @@ export default async function BlogPostPage({
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6 md:py-10">
       <article className="space-y-5 md:space-y-8">
-        <header className="rounded-3xl bg-white p-6 shadow-sm">
+        <header className="overflow-hidden rounded-3xl bg-white shadow-sm">
+          {post.coverImageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={post.coverImageUrl} alt={post.title} className="h-56 w-full object-cover md:h-80" />
+          ) : null}
+          <div className="p-4 md:p-6">
           <h1 className="text-xl font-black text-emerald-900 md:text-3xl">{post.title}</h1>
           {post.excerpt ? <p className="mt-3 text-sm leading-6 text-zinc-700 md:text-base md:leading-8">{post.excerpt}</p> : null}
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-zinc-600 md:text-sm">
@@ -134,6 +139,7 @@ export default async function BlogPostPage({
               <CalendarDays className="h-4 w-4" />
               {formatFaDate(post.publishedAt ?? post.createdAt, { dateStyle: "full" })}
             </span>
+          </div>
           </div>
         </header>
 
