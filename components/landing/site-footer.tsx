@@ -1,4 +1,4 @@
-import { BookOpenText, Camera, MapPin, Phone, Send } from "lucide-react";
+import { BookOpenText, Camera, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -30,6 +30,16 @@ export function SiteFooter() {
               09109075591
             </a>
           </div>
+          <a
+            href="https://ble.ir/gpemamreza"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 transition hover:text-emerald-300"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" />
+            <span dir="ltr">@gpemamreza</span>
+            <span className="text-emerald-200">(بله)</span>
+          </a>
           <a
             href="https://t.me/Gpemamreza"
             target="_blank"
